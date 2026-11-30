@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tema 9 — Grafos e Buscas em Grafo | Pesquisa e Ordenação</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Top Progress Bar -->
+    <div class="progress-track">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+
+    <!-- Main Slide Stage -->
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: CAPA (ESCURO) -->
+      <section class="slide slide-dark active" data-speaker="Ambos (Abertura)" data-duration="0:30"
+        data-notes="Abertura rápida (30s). Apresentar o tema, a disciplina (Pesquisa e Ordenação - 2ª Etapa) e a dupla: Isequiel Henrique e João Levi.">
+        <div class="cover-layout">
+          <div class="cover-left">
+            <div class="cover-kicker">PESQUISA E ORDENAÇÃO • TEMA 9 • IFCE</div>
+            <h1 class="cover-title">Grafos e Buscas<br />em Grafo</h1>
+            <p class="cover-subtitle">
+              Das árvores às redes conectadas: modelagem, representação computacional, operações, BFS e DFS na prática.
+            </p>
+            <div class="cover-accent-line"></div>
+            <div class="cover-team">
+              <strong>Equipe:</strong> Isequiel Henrique &amp; João Levi
+            </div>
+          </div>
+          <div class="cover-right" aria-hidden="true">
+            <svg viewBox="0 0 320 260" class="cover-graph-svg">
+              <line x1="70" y1="65" x2="175" y2="35" stroke="#475569" stroke-width="2.5" />
+              <line x1="70" y1="65" x2="95" y2="165" stroke="#475569" stroke-width="2.5" />
+              <line x1="175" y1="35" x2="95" y2="165" stroke="#2563EB" stroke-width="3.5" />
+              <line x1="175" y1="35" x2="265" y2="105" stroke="#2563EB" stroke-width="3.5" />
+              <line x1="95" y1="165" x2="265" y2="105" stroke="#475569" stroke-width="2" stroke-dasharray="5 5" />
+              <line x1="95" y1="165" x2="215" y2="220" stroke="#EA580C" stroke-width="3.5" />
+              <line x1="265" y1="105" x2="215" y2="220" stroke="#475569" stroke-width="2.5" />
+
+              <circle cx="70" cy="65" r="16" fill="#111726" stroke="#64748B" stroke-width="3" />
+              <circle cx="175" cy="35" r="19" fill="#2563EB" />
+              <circle cx="265" cy="105" r="17" fill="#2563EB" />
+              <circle cx="95" cy="165" r="19" fill="#EA580C" />
+              <circle cx="215" cy="220" r="17" fill="#EA580C" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: O QUE É UM GRAFO (COM IMAGEM DE GRAFO) -->
+      <section class="slide" data-speaker="Isequiel Henrique" data-duration="2:00"
+        data-notes="Isequiel: Definir formalmente G = (V, E), onde V é o conjunto de vértices (nós) e E é o conjunto de arestas (ligações). Usar a ilustração do grafo ao lado para mostrar vértices e arestas concretamente e citar aplicações reais.">
+        <div class="slide-header">
+          <span class="tag">Parte 1 • Fundamentos</span>
+          <h2>O que é um Grafo?</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Definição Formal: <code>G = (V, E)</code></h3>
+            <ul class="clean-list">
+              <li><strong><code>V</code> (Vértices / Nós):</strong> representam as entidades ou objetos do problema.</li>
+              <li><strong><code>E</code> (Arestas / Arcos):</strong> representam as relações ou conexões entre pares de vértices.</li>
+            </ul>
+            <div class="callout info">
+              <strong>Ideia central:</strong> Diferente de estruturas lineares ou hierárquicas, grafos modelam <em>redes de relacionamentos arbitrários</em>.
+            </div>
+            <div class="mini-apps">
+              <span>🗺️ Mapas e GPS</span>
+              <span>🌐 Redes Sociais</span>
+              <span>📦 Dependências</span>
+              <span>📡 Roteadores</span>
+            </div>
+          </div>
+
+          <div class="card center-card">
+            <h3>Exemplo Visual de Grafo</h3>
+            <svg viewBox="0 0 360 220" class="diagram-svg light-svg">
+              <!-- Edges -->
+              <line x1="75" y1="70" x2="180" y2="45" class="svg-edge-blue" />
+              <line x1="75" y1="70" x2="115" y2="165" class="svg-edge-gray" />
+              <line x1="180" y1="45" x2="115" y2="165" class="svg-edge-orange" />
+              <line x1="180" y1="45" x2="285" y2="75" class="svg-edge-blue" />
+              <line x1="115" y1="165" x2="245" y2="170" class="svg-edge-orange" />
+              <line x1="285" y1="75" x2="245" y2="170" class="svg-edge-gray" />
+
+              <!-- Edge callout -->
+              <text x="200" y="135" class="svg-label-orange">Arestas (E)</text>
+
+              <!-- Nodes -->
+              <circle cx="75" cy="70" r="20" class="svg-node-blue" />
+              <text x="75" y="75" class="svg-node-text">A</text>
+
+              <circle cx="180" cy="45" r="20" class="svg-node-dark" />
+              <text x="180" y="50" class="svg-node-text">B</text>
+
+              <circle cx="285" cy="75" r="20" class="svg-node-blue" />
+              <text x="285" y="80" class="svg-node-text">C</text>
+
+              <circle cx="115" cy="165" r="20" class="svg-node-orange" />
+              <text x="115" y="170" class="svg-node-text">D</text>
+
+              <circle cx="245" cy="170" r="20" class="svg-node-orange" />
+              <text x="245" y="175" class="svg-node-text">E</text>
+            </svg>
+            <p class="small mono-caption">
+              V = {A, B, C, D, E} &nbsp;|&nbsp; E = {(A,B), (A,D), (B,C), (B,D), (C,E), (D,E)}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: CLASSIFICAÇÕES DE GRAFOS -->
+      <section class="slide" data-speaker="Isequiel Henrique" data-duration="1:45"
+        data-notes="Isequiel: Explicar os dois eixos principais de classificação: Direcionado vs. Não Direcionado (mão única vs. mão dupla) e Ponderado vs. Não Ponderado (arestas com custo numérico).">
+        <div class="slide-header">
+          <span class="tag">Parte 1 • Classificações</span>
+          <h2>Principais Tipos de Grafos</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Direcionado vs. Não Direcionado</h3>
+            <svg viewBox="0 0 340 125" class="diagram-svg light-svg">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+                </marker>
+              </defs>
+              <!-- Undirected -->
+              <line x1="45" y1="45" x2="125" y2="45" class="svg-edge-gray" />
+              <circle cx="45" cy="45" r="16" class="svg-node-dark" /><text x="45" y="50" class="svg-node-text">A</text>
+              <circle cx="125" cy="45" r="16" class="svg-node-dark" /><text x="125" y="50" class="svg-node-text">B</text>
+              <text x="85" y="92" class="svg-caption">Não direcionado {A, B}</text>
+
+              <!-- Directed -->
+              <line x1="205" y1="45" x2="275" y2="45" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrow-blue)" />
+              <circle cx="205" cy="45" r="16" class="svg-node-blue" /><text x="205" y="50" class="svg-node-text">C</text>
+              <circle cx="295" cy="45" r="16" class="svg-node-orange" /><text x="295" y="50" class="svg-node-text">D</text>
+              <text x="250" y="92" class="svg-caption">Direcionado (C → D)</text>
+            </svg>
+            <ul class="clean-list compact">
+              <li><strong>Não Direcionado:</strong> relação simétrica (ex.: amizade).</li>
+              <li><strong>Direcionado (Dígrafo):</strong> aresta <code>(u, v)</code> tem sentido único (ex.: seguir alguém, pré-requisitos).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Ponderado vs. Não Ponderado</h3>
+            <svg viewBox="0 0 340 125" class="diagram-svg light-svg">
+              <line x1="55" y1="50" x2="170" y2="50" class="svg-edge-orange" />
+              <line x1="170" y1="50" x2="285" y2="50" class="svg-edge-blue" />
+              <circle cx="55" cy="50" r="16" class="svg-node-dark" /><text x="55" y="55" class="svg-node-text">A</text>
+              <circle cx="170" cy="50" r="16" class="svg-node-blue" /><text x="170" y="55" class="svg-node-text">B</text>
+              <circle cx="285" cy="50" r="16" class="svg-node-orange" /><text x="285" y="55" class="svg-node-text">C</text>
+
+              <rect x="92" y="20" width="42" height="20" rx="5" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5" />
+              <text x="113" y="34" class="weight-pill-text">5 km</text>
+
+              <rect x="206" y="20" width="42" height="20" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" />
+              <text x="227" y="34" class="weight-pill-text-blue">2 km</text>
+
+              <text x="170" y="96" class="svg-caption">Arestas com custo, distância ou latência</text>
+            </svg>
+            <ul class="clean-list compact">
+              <li><strong>Não Ponderado:</strong> todas as ligações têm o mesmo custo (1 salto).</li>
+              <li><strong>Ponderado:</strong> cada aresta guarda um peso numérico (distância, tempo, banda).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: VOCABULÁRIO ESSENCIAL COM IMAGENS -->
+      <section class="slide" data-speaker="Isequiel Henrique" data-duration="2:00"
+        data-notes="Isequiel: Passar por cada um dos 5 conceitos visuais: Adjacência (vizinhos diretos), Grau (quantas arestas tocam o vértice), Caminho (sequência de arestas), Ciclo (caminho que volta ao início) e Conexo vs Desconexo (ilhas isoladas).">
+        <div class="slide-header">
+          <span class="tag">Parte 1 • Vocabulário Essencial</span>
+          <h2>Conceitos Fundamentais na Prática</h2>
+        </div>
+        <div class="vocab-grid">
+          <!-- Adjacência -->
+          <div class="card vocab-card">
+            <h3>1. Adjacência</h3>
+            <svg viewBox="0 0 180 80" class="diagram-svg light-svg">
+              <line x1="45" y1="40" x2="135" y2="40" class="svg-edge-blue" />
+              <circle cx="45" cy="40" r="14" class="svg-node-blue" /><text x="45" y="45" class="svg-node-text">A</text>
+              <circle cx="135" cy="40" r="14" class="svg-node-orange" /><text x="135" y="45" class="svg-node-text">B</text>
+            </svg>
+            <p class="small"><code>A</code> e <code>B</code> são <strong>vizinhos</strong> (ligados por uma aresta).</p>
+          </div>
+
+          <!-- Grau -->
+          <div class="card vocab-card">
+            <h3>2. Grau do Vértice</h3>
+            <svg viewBox="0 0 180 80" class="diagram-svg light-svg">
+              <line x1="90" y1="40" x2="35" y2="20" class="svg-edge-orange" />
+              <line x1="90" y1="40" x2="35" y2="62" class="svg-edge-orange" />
+              <line x1="90" y1="40" x2="145" y2="40" class="svg-edge-orange" />
+              <circle cx="90" cy="40" r="15" class="svg-node-orange" /><text x="90" y="45" class="svg-node-text">V</text>
+              <circle cx="35" cy="20" r="10" class="svg-node-dark" />
+              <circle cx="35" cy="62" r="10" class="svg-node-dark" />
+              <circle cx="145" cy="40" r="10" class="svg-node-dark" />
+            </svg>
+            <p class="small">Nº de arestas incidentes. Aqui, <code>grau(V) = 3</code>.</p>
+          </div>
+
+          <!-- Caminho -->
+          <div class="card vocab-card">
+            <h3>3. Caminho</h3>
+            <svg viewBox="0 0 180 80" class="diagram-svg light-svg">
+              <line x1="30" y1="52" x2="90" y2="24" class="svg-edge-blue" />
+              <line x1="90" y1="24" x2="150" y2="52" class="svg-edge-blue" />
+              <circle cx="30" cy="52" r="13" class="svg-node-blue" /><text x="30" y="57" class="svg-node-text">A</text>
+              <circle cx="90" cy="24" r="13" class="svg-node-blue" /><text x="90" y="29" class="svg-node-text">B</text>
+              <circle cx="150" cy="52" r="13" class="svg-node-orange" /><text x="150" y="57" class="svg-node-text">C</text>
+            </svg>
+            <p class="small">Sequência de vértices ligados: <code>A → B → C</code>.</p>
+          </div>
+
+          <!-- Ciclo -->
+          <div class="card vocab-card">
+            <h3>4. Ciclo</h3>
+            <svg viewBox="0 0 180 80" class="diagram-svg light-svg">
+              <polygon points="90,14 42,62 138,62" fill="none" stroke="#EA580C" stroke-width="3" />
+              <circle cx="90" cy="14" r="12" class="svg-node-orange" /><text x="90" y="18" class="svg-node-text">A</text>
+              <circle cx="42" cy="62" r="12" class="svg-node-dark" /><text x="42" y="66" class="svg-node-text">B</text>
+              <circle cx="138" cy="62" r="12" class="svg-node-dark" /><text x="138" y="66" class="svg-node-text">C</text>
+            </svg>
+            <p class="small">Caminho fechado que volta à origem: <code>A → B → C → A</code>.</p>
+          </div>
+
+          <!-- Conexo vs Desconexo -->
+          <div class="card vocab-card">
+            <h3>5. Conexo vs. Desconexo</h3>
+            <svg viewBox="0 0 180 80" class="diagram-svg light-svg">
+              <line x1="28" y1="26" x2="66" y2="54" class="svg-edge-blue" />
+              <circle cx="28" cy="26" r="11" class="svg-node-blue" />
+              <circle cx="66" cy="54" r="11" class="svg-node-blue" />
+
+              <line x1="95" y1="12" x2="95" y2="68" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3" />
+
+              <line x1="122" y1="28" x2="158" y2="28" class="svg-edge-gray" />
+              <circle cx="122" cy="28" r="10" class="svg-node-dark" />
+              <circle cx="158" cy="28" r="10" class="svg-node-dark" />
+              <circle cx="140" cy="58" r="10" class="svg-node-orange" />
+            </svg>
+            <p class="small"><strong>Desconexo</strong> possui nós/componentes isolados.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: ÁRVORE VS GRAFO -->
+      <section class="slide" data-speaker="Isequiel Henrique" data-duration="2:00"
+        data-notes="Isequiel: Conectar diretamente com as árvores vistas na 2ª etapa (AVL, B, B+, Trie, Rubro-Negra). Mostrar visualmente e na tabela a diferença: toda árvore é um grafo conexo acíclico com N-1 arestas, mas um grafo pode ter ciclos, múltiplos caminhos e componentes desconexos.">
+        <div class="slide-header">
+          <span class="tag">Parte 1 • Comparativo</span>
+          <h2>Árvore vs. Grafo</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Árvore (Caso Especial)</h3>
+              <svg viewBox="0 0 150 75" class="mini-inline-svg">
+                <line x1="75" y1="15" x2="40" y2="55" class="svg-edge-blue" />
+                <line x1="75" y1="15" x2="110" y2="55" class="svg-edge-blue" />
+                <circle cx="75" cy="15" r="10" class="svg-node-blue" />
+                <circle cx="40" cy="55" r="10" class="svg-node-dark" />
+                <circle cx="110" cy="55" r="10" class="svg-node-dark" />
+              </svg>
+            </div>
+            <ul class="clean-list compact">
+              <li><strong>Hierarquia:</strong> possui raiz única e direção pai → filho.</li>
+              <li><strong>Ciclos:</strong> proibidos (sempre acíclica).</li>
+              <li><strong>Caminhos:</strong> exatamente 1 caminho entre dois nós.</li>
+              <li><strong>Arestas:</strong> sempre <code>N - 1</code> arestas para <code>N</code> nós.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Grafo (Generalização)</h3>
+              <svg viewBox="0 0 150 75" class="mini-inline-svg">
+                <polygon points="75,14 38,56 112,56" fill="none" stroke="#EA580C" stroke-width="2.5" />
+                <circle cx="75" cy="14" r="10" class="svg-node-orange" />
+                <circle cx="38" cy="56" r="10" class="svg-node-blue" />
+                <circle cx="112" cy="56" r="10" class="svg-node-dark" />
+              </svg>
+            </div>
+            <ul class="clean-list compact">
+              <li><strong>Rede livre:</strong> qualquer vértice pode se ligar a qualquer outro.</li>
+              <li><strong>Ciclos:</strong> permitidos (exigem controle de visitados).</li>
+              <li><strong>Caminhos:</strong> 0, 1 ou múltiplos caminhos entre dois nós.</li>
+              <li><strong>Conexidade:</strong> pode ser conexo ou desconexo.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout accent">
+          <strong>Regra de Ouro:</strong> Toda <strong>Árvore</strong> estudada na disciplina (B, B+, Trie, AVL, Rubro-Negra) é um <em>grafo conexo e acíclico</em>.
+        </div>
+      </section>
+
+      <!-- SLIDE 6: COMO SE IMPLEMENTA UM GRAFO -->
+      <section class="slide" data-speaker="Isequiel Henrique" data-duration="2:15"
+        data-notes="Isequiel: Explicar Lista de Adjacência vs Matriz de Adjacência. Destacar o uso de memória O(V+E) vs O(V²) e por que usamos Lista de Adjacência em Python.">
+        <div class="slide-header">
+          <span class="tag">Parte 1 • Representação na Memória</span>
+          <h2>Como se Implementa um Grafo?</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title-row">
+              <h3>1. Lista de Adjacência</h3>
+              <span class="pill blue">Usada na disciplina</span>
+            </div>
+            <p class="small">Cada vértice guarda um dicionário/lista com seus vizinhos e pesos.</p>
+            <pre class="code-block"><code>adj = {
+  "A": {"B": 2, "C": 4},
+  "B": {"A": 2, "D": 1},
+  "C": {"A": 4, "D": 3},
+  "D": {"B": 1, "C": 3}
+}</code></pre>
+            <ul class="clean-list compact">
+              <li><strong>Espaço:</strong> <code>O(V + E)</code> — ideal para grafos <em>esparsos</em>.</li>
+              <li><strong>Listar vizinhos:</strong> <code>O(grau(v))</code>.</li>
+              <li><strong>Checar aresta (u, v):</strong> <code>O(1)</code> médio (dicionário).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>2. Matriz de Adjacência</h3>
+              <span class="pill orange">Grafos densos</span>
+            </div>
+            <p class="small">Tabela <code>V × V</code> onde <code>M[u][v]</code> guarda a existência ou peso da aresta.</p>
+            <pre class="code-block"><code>    A  B  C  D
+A [ 0, 2, 4, 0 ]
+B [ 2, 0, 0, 1 ]
+C [ 4, 0, 0, 3 ]
+D [ 0, 1, 3, 0 ]</code></pre>
+            <ul class="clean-list compact">
+              <li><strong>Espaço:</strong> <code>O(V²)</code> — alto desperdício em grafos esparsos.</li>
+              <li><strong>Listar vizinhos:</strong> <code>O(V)</code>.</li>
+              <li><strong>Checar aresta (u, v):</strong> <code>O(1)</code> garantido.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: OPERAÇÕES EM GRAFOS E CÓDIGO PYTHON -->
+      <section class="slide" data-speaker="Isequiel Henrique" data-duration="2:00"
+        data-notes="Isequiel: Apresentar a classe Grafo em Python do notebook resumo-segunda-etapa.ipynb e as complexidades das operações. Destacar remover_vertice em O(V). Passar a palavra para João Levi.">
+        <div class="slide-header">
+          <span class="tag">Parte 1 • Operações</span>
+          <h2>Operações Básicas em Python (<code>class Grafo</code>)</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <pre class="code-block code-compact"><code>class Grafo:
+    def __init__(self, direcionado=False):
+        self.direcionado = direcionado
+        self.adj = {}  # vertice -&gt; {vizinho: peso}
+
+    def inserir_vertice(self, v):
+        if v not in self.adj:
+            self.adj[v] = {}
+
+    def inserir_aresta(self, u, v, peso=1):
+        self.inserir_vertice(u)
+        self.inserir_vertice(v)
+        self.adj[u][v] = peso
+        if not self.direcionado:
+            self.adj[v][u] = peso
+
+    def remover_vertice(self, v):
+        if v not in self.adj:
+            return
+        del self.adj[v]
+        for u in self.adj:
+            self.adj[u].pop(v, None)</code></pre>
+          </div>
+          <div class="card">
+            <h3>Complexidade das Operações</h3>
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Operação</th>
+                  <th>Complexidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>inserir_vertice(v)</code></td><td><code>O(1)</code></td></tr>
+                <tr><td><code>inserir_aresta(u, v, w)</code></td><td><code>O(1)</code></td></tr>
+                <tr><td><code>remover_aresta(u, v)</code></td><td><code>O(1)</code></td></tr>
+                <tr><td><code>remover_vertice(v)</code></td><td><code>O(V)</code></td></tr>
+                <tr><td><code>pesquisar_vertice(v)</code></td><td><code>O(1)</code></td></tr>
+                <tr><td><code>pesquisar_aresta(u, v)</code></td><td><code>O(1)</code></td></tr>
+                <tr><td><code>vizinhos(v)</code></td><td><code>O(grau(v))</code></td></tr>
+              </tbody>
+            </table>
+            <div class="callout info">
+              <strong>Consistência:</strong> Remover um vértice exige limpar todas as arestas incidentes a ele nos demais vértices.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: INTRODUÇÃO ÀS BUSCAS EM GRAFO -->
+      <section class="slide" data-speaker="João Levi" data-duration="1:30"
+        data-notes="João Levi assume. Explicar por que precisamos de algoritmos de busca em grafos e o desafio dos ciclos (loop infinito sem conjunto visitados). Citar O(V + E).">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Buscas em Grafo</span>
+          <h2>O Problema da Travessia e Busca</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Por que percorrer um Grafo?</h3>
+            <ul class="clean-list">
+              <li>Verificar se um vértice <strong>alvo</strong> é alcançável a partir de uma origem.</li>
+              <li>Reconstruir um <strong>caminho</strong> entre dois nós.</li>
+              <li>Detectar <strong>ciclos</strong> e <strong>componentes conexos</strong>.</li>
+              <li>Servir de base para algoritmos como Dijkstra e Ordenação Topológica.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>O Desafio dos Ciclos</h3>
+            <div class="callout warn">
+              <strong>Cuidado crítico:</strong> Em grafos, ciclos causam <strong>loop infinito</strong> se não rastrearmos os vértices já visitados!
+            </div>
+            <ul class="clean-list compact">
+              <li>Usamos um conjunto <code>visitados</code> (<code>O(1)</code> por consulta).</li>
+              <li>Usamos um dicionário <code>pais</code> para reconstruir o caminho até o alvo.</li>
+              <li><strong>Complexidade de BFS e DFS:</strong> <code>O(V + E)</code> em lista de adjacência.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: BFS -->
+      <section class="slide" data-speaker="João Levi" data-duration="2:15"
+        data-notes="João Levi: Explicar a Busca em Largura (BFS). Usa Fila (deque). Explora por camadas/ondas e garante o menor caminho em número de arestas.">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Buscas em Grafo</span>
+          <h2>Busca em Largura — BFS (<em>Breadth-First Search</em>)</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Como Funciona</h3>
+            <ul class="clean-list">
+              <li>Explora o grafo <strong>por camadas</strong> (nível 0, nível 1, nível 2...).</li>
+              <li>Usa uma <strong>Fila (FIFO)</strong> — em Python, <code>collections.deque</code>.</li>
+              <li>Marca como visitado <strong>ao enfileirar</strong>, evitando reprocessamento.</li>
+            </ul>
+            <div class="callout info">
+              <strong>Garantia:</strong> Em grafos não ponderados, a BFS sempre encontra o <strong>caminho com menor número de arestas</strong>.
+            </div>
+          </div>
+          <div class="card">
+            <h3>Implementação em Python</h3>
+            <pre class="code-block code-compact"><code>def bfs(grafo, inicio, alvo=None):
+    visitados = {inicio}
+    pais = {inicio: None}
+    fila = deque([inicio])
+    ordem = []
+
+    while fila:
+        u = fila.popleft()
+        ordem.append(u)
+        if u == alvo:
+            break
+        for v in sorted(grafo.vizinhos(u)):
+            if v not in visitados:
+                visitados.add(v)
+                pais[v] = u
+                fila.append(v)
+    return ordem, pais</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: DFS -->
+      <section class="slide" data-speaker="João Levi" data-duration="2:15"
+        data-notes="João Levi: Explicar a Busca em Profundidade (DFS). Usa Pilha/recursão. Avança fundo e faz backtracking. Não garante menor caminho, mas pode achar um alvo profundo em menos passos ou detectar ciclos.">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Buscas em Grafo</span>
+          <h2>Busca em Profundidade — DFS (<em>Depth-First Search</em>)</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Como Funciona</h3>
+            <ul class="clean-list">
+              <li>Avança o máximo possível por um ramo antes de fazer <strong>backtracking</strong>.</li>
+              <li>Usa uma <strong>Pilha (LIFO)</strong> — explícita ou via <strong>recursão</strong>.</li>
+              <li>Ideal para <strong>detecção de ciclos</strong>, <strong>ordenação topológica</strong> e labirintos.</li>
+            </ul>
+            <div class="callout warn">
+              <strong>Trade-off:</strong> Pode encontrar um alvo em <em>menos passos</em>, porém sem garantir o caminho com menos arestas.
+            </div>
+          </div>
+          <div class="card">
+            <h3>Implementação em Python</h3>
+            <pre class="code-block code-compact"><code>def dfs(grafo, inicio, alvo=None):
+    visitados = set()
+    pais = {inicio: None}
+    ordem = []
+
+    def _dfs(u):
+        visitados.add(u)
+        ordem.append(u)
+        if u == alvo:
+            return True
+        for v in sorted(grafo.vizinhos(u)):
+            if v not in visitados:
+                pais[v] = u
+                if _dfs(v):
+                    return True
+        return False
+
+    _dfs(inicio)
+    return ordem, pais</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: BFS VS DFS -->
+      <section class="slide" data-speaker="João Levi" data-duration="1:30"
+        data-notes="João Levi: Comparar BFS e DFS lado a lado antes de ir para o Playground Interativo com os casos de teste.">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Comparativo</span>
+          <h2>BFS vs. DFS: Quando Usar Cada Uma?</h2>
+        </div>
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>BFS (Busca em Largura)</th>
+                <th>DFS (Busca em Profundidade)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Estrutura Auxiliar</strong></td>
+                <td>Fila (<code>FIFO</code> / <code>deque</code>)</td>
+                <td>Pilha (<code>LIFO</code>) ou Recursão</td>
+              </tr>
+              <tr>
+                <td><strong>Estratégia</strong></td>
+                <td>Por níveis / camadas a partir da origem</td>
+                <td>Aprofunda até o fim do ramo (<em>backtracking</em>)</td>
+              </tr>
+              <tr>
+                <td><strong>Complexidade</strong></td>
+                <td><code>O(V + E)</code></td>
+                <td><code>O(V + E)</code></td>
+              </tr>
+              <tr>
+                <td><strong>Menor Caminho (sem peso)</strong></td>
+                <td><strong>Sim</strong> (menor nº de arestas garantido)</td>
+                <td><strong>Não</strong> garante o menor caminho</td>
+              </tr>
+              <tr>
+                <td><strong>Vantagem Prática</strong></td>
+                <td>Alvos próximos da origem; evita ramos longos</td>
+                <td>Menos memória em grafos largos; ciclos e dependências</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PLAYGROUND INTERATIVO -->
+      <section class="slide slide-playground" data-speaker="João Levi (+ Isequiel)" data-duration="4:30"
+        data-notes="Momento prático! Testar: 1) Grafo da Aula (edição dinâmica). 2) Preset 'DFS menos passos (+ arestas)': comparar BFS (8 passos, 2 arestas) vs DFS (5 passos, 4 arestas). 3) Preset 'BFS melhor (ramo longo)': mostrar DFS presa no ramo longo enquanto BFS acha rápido.">
+        <div class="slide-header compact-header">
+          <span class="tag tag-orange">Parte 2 • Demonstração ao Vivo</span>
+          <h2>Playground Interativo: Grafo + BFS / DFS</h2>
+        </div>
+
+        <div class="playground-layout">
+          <div class="pg-main">
+            <div class="pg-toolbar">
+              <div class="tool-group" role="group" aria-label="Modo de edição">
+                <button class="pg-btn active" data-mode="move" title="Arrastar vértices">✋ Mover</button>
+                <button class="pg-btn" data-mode="add-node" title="Clique no canvas para criar vértice">➕ Nó</button>
+                <button class="pg-btn" data-mode="add-edge" title="Clique em 2 nós para ligar">🔗 Aresta</button>
+                <button class="pg-btn" data-mode="delete" title="Clique em um nó ou aresta para remover">🗑️ Remover</button>
+              </div>
+              <div class="tool-group">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="pg-directed" />
+                  <span>Direcionado</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="pg-weighted" />
+                  <span>Ponderado</span>
+                </label>
+              </div>
+              <div class="tool-group">
+                <select id="pg-preset" class="pg-select" title="Carregar caso de teste">
+                  <option value="aula">Preset: Grafo da Aula (A–G)</option>
+                  <option value="dfs-menos-passos">Caso: DFS menos passos (+ arestas)</option>
+                  <option value="bfs-melhor">Caso: BFS vence ramo profundo</option>
+                  <option value="arvore">Preset: Árvore Binária</option>
+                  <option value="vazio">Limpar Tudo</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="pg-canvas" width="760" height="430"></canvas>
+              <div id="pg-hint" class="pg-hint">Modo Mover: arraste qualquer vértice para reorganizar o grafo.</div>
+            </div>
+          </div>
+
+          <div class="pg-sidebar">
+            <div class="pg-panel">
+              <h3>Simulador de Busca</h3>
+              <div class="form-row">
+                <label>
+                  Origem
+                  <select id="pg-start" class="pg-select"></select>
+                </label>
+                <label>
+                  Alvo (opcional)
+                  <select id="pg-target" class="pg-select"></select>
+                </label>
+              </div>
+              <div class="form-row">
+                <button id="pg-run-bfs" class="pg-action bfs">▶ BFS (Largura)</button>
+                <button id="pg-run-dfs" class="pg-action dfs">▶ DFS (Profundidade)</button>
+              </div>
+              <div class="step-controls">
+                <button id="pg-step-prev" class="pg-btn" title="Passo anterior">⏮</button>
+                <button id="pg-play-pause" class="pg-btn" title="Auto-play / Pausar">⏯ Auto</button>
+                <button id="pg-step-next" class="pg-btn" title="Próximo passo">⏭ Passo</button>
+                <button id="pg-reset-sim" class="pg-btn" title="Limpar busca">↺ Limpar</button>
+              </div>
+            </div>
+
+            <div class="pg-panel pg-state">
+              <div class="state-row">
+                <span class="state-label" id="pg-struct-label">Fila / Pilha:</span>
+                <div id="pg-struct-val" class="state-chips">—</div>
+              </div>
+              <div class="state-row">
+                <span class="state-label">Ordem de Visitação:</span>
+                <div id="pg-order-val" class="state-chips">—</div>
+              </div>
+              <div class="state-row">
+                <span class="state-label">Caminho &amp; Métricas:</span>
+                <div id="pg-path-val" class="state-path">—</div>
+              </div>
+              <div class="state-log" id="pg-step-desc">
+                Escolha origem/alvo e clique em BFS ou DFS para simular.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: ENCERRAMENTO (ESCURO) -->
+      <section class="slide slide-dark" data-speaker="Ambos (Encerramento)" data-duration="1:00"
+        data-notes="Ambos: Conectar BFS/DFS com Dijkstra/A* e Ordenação Topológica, recapitular os 3 pontos centrais e abrir para perguntas.">
+        <div class="closing-layout">
+          <div class="cover-kicker">CONCLUSÃO • TEMA 9</div>
+          <h2 class="closing-title">Obrigado!</h2>
+          <p class="closing-subtitle">
+            Grafos modelam relações gerais em <code>O(V + E)</code>, e BFS/DFS são a base para algoritmos como Dijkstra, A* e Ordenação Topológica.
+          </p>
+          <div class="cover-accent-line"></div>
+          <p class="closing-prompt">Dúvidas ou algum grafo para testarmos no Playground?</p>
+          <div class="cover-team">
+            Isequiel Henrique &amp; João Levi • Pesquisa e Ordenação
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="footer">
+      <div class="footer-left">
+        <button id="btn-prev" class="nav-btn" title="Slide anterior (←)">←</button>
+        <span id="slide-counter" class="slide-counter">1 / 13</span>
+        <button id="btn-next" class="nav-btn" title="Próximo slide (→)">→</button>
+        <!-- .dev-only: remover na versão final de apresentação -->
+        <span id="speaker-badge" class="speaker-badge dev-only"></span>
+      </div>
+      <div class="footer-right">
+        <button id="btn-timer" class="util-btn dev-only" title="Clique para iniciar/pausar cronômetro (duplo clique zera)">⏱ <span id="timer-display">00:00</span></button>
+        <button id="btn-notes" class="util-btn dev-only" title="Notas de fala (tecla N)">🗣️ Falas (N)</button>
+        <button id="btn-fullscreen" class="util-btn" title="Tela cheia (tecla F)">⛶</button>
+      </div>
+    </footer>
+
+    <!-- Speaker Notes Drawer (.dev-only) -->
+    <aside id="notes-drawer" class="notes-drawer dev-only hidden">
+      <div class="notes-header">
+        <div>
+          <strong>Roteiro de Fala</strong>
+          <span id="notes-meta" class="notes-meta"></span>
+        </div>
+        <button id="btn-close-notes" class="util-btn">✕</button>
+      </div>
+      <p id="notes-body" class="notes-body"></p>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="graph-playground.js"></script>
+</body>
+</html>
