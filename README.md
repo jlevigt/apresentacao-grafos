@@ -10,13 +10,13 @@ Abra o arquivo `index.html` diretamente em qualquer navegador moderno (funciona 
 
 ### Atalhos de Teclado
 - `←` / `→` ou `Espaço`: navegar entre slides
+- `T`: mostrar/ocultar tempo e apresentador (`🎙️ Tempo`)
 - `F`: alternar modo tela cheia
-- `N`: abrir/fechar notas de fala (modo de ensaio)
-- `Esc`: fechar notas de fala
 
 ## Arquivos
-- `index.html` — Estrutura dos 13 slides
+- `index.html` — Estrutura dos 15 slides
 - `styles.css` — Estilização e paleta de cores
-- `app.js` — Controle de navegação, cronômetro e notas
-- `graph-playground.js` — Editor interativo de grafos e simulador passo a passo de BFS e DFS
-- `roteiro-falas.md` — Roteiro de falas e casos de teste para a apresentação
+- `app.js` — Controle de navegação, cronômetro e toggle de apresentador
+- `graph-playground.js` — Simulador Debug (somente leitura) com 5 casos de teste (BFS, DFS e Busca Binária em BST)
+- `roteiro-falas.md` — Roteiro de falas e os 5 casos de teste detalhados
+- `exemplos-python/` — Implementações didáticas em Python (`graph.py`, `bfs_example.py`, `dfs_example.py`, `bst_comparison.py`) com termos em inglês e comentários em português

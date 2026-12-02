@@ -3,14 +3,11 @@
   const progressBar = document.getElementById("progress-bar");
   const counterEl = document.getElementById("slide-counter");
   const speakerBadge = document.getElementById("speaker-badge");
-  const notesDrawer = document.getElementById("notes-drawer");
-  const notesMeta = document.getElementById("notes-meta");
-  const notesBody = document.getElementById("notes-body");
+  const presenterEls = Array.from(document.querySelectorAll(".presenter-info"));
 
   const btnPrev = document.getElementById("btn-prev");
   const btnNext = document.getElementById("btn-next");
-  const btnNotes = document.getElementById("btn-notes");
-  const btnCloseNotes = document.getElementById("btn-close-notes");
+  const btnTogglePresenter = document.getElementById("btn-toggle-presenter");
   const btnFullscreen = document.getElementById("btn-fullscreen");
   const btnTimer = document.getElementById("btn-timer");
   const timerDisplay = document.getElementById("timer-display");
@@ -18,6 +15,19 @@
   let current = 0;
   let timerSeconds = 0;
   let timerInterval = null;
+  let showPresenterInfo = true;
+
+  function applyPresenterVisibility() {
+    presenterEls.forEach((el) => el.classList.toggle("hidden", !showPresenterInfo));
+    if (btnTogglePresenter) {
+      btnTogglePresenter.classList.toggle("toggle-off", !showPresenterInfo);
+    }
+  }
+
+  function togglePresenterInfo() {
+    showPresenterInfo = !showPresenterInfo;
+    applyPresenterVisibility();
+  }
 
   function goTo(index) {
     if (index < 0 || index >= slides.length) return;
@@ -34,12 +44,6 @@
     if (speakerBadge) {
       speakerBadge.textContent = speaker ? `🎙️ ${speaker} (${duration})` : "";
     }
-    if (notesMeta) {
-      notesMeta.textContent = speaker ? `— ${speaker} • ${duration}` : "";
-    }
-    if (notesBody) {
-      notesBody.textContent = slides[current].dataset.notes || "Sem notas para este slide.";
-    }
 
     if (window.location.hash !== `#${current + 1}`) {
       history.replaceState(null, "", `#${current + 1}`);
@@ -53,10 +57,6 @@
 
   function prev() {
     goTo(current - 1);
-  }
-
-  function toggleNotes() {
-    notesDrawer?.classList.toggle("hidden");
   }
 
   function toggleFullscreen() {
@@ -96,8 +96,7 @@
 
   btnPrev.addEventListener("click", prev);
   btnNext.addEventListener("click", next);
-  btnNotes?.addEventListener("click", toggleNotes);
-  btnCloseNotes?.addEventListener("click", () => notesDrawer?.classList.add("hidden"));
+  btnTogglePresenter?.addEventListener("click", togglePresenterInfo);
   btnFullscreen.addEventListener("click", toggleFullscreen);
 
   document.addEventListener("keydown", (e) => {
@@ -110,14 +109,14 @@
     } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
       e.preventDefault();
       prev();
-    } else if (e.key.toLowerCase() === "n") {
-      toggleNotes();
+    } else if (e.key.toLowerCase() === "t") {
+      togglePresenterInfo();
     } else if (e.key.toLowerCase() === "f") {
       toggleFullscreen();
-    } else if (e.key === "Escape") {
-      notesDrawer?.classList.add("hidden");
     }
   });
+
+  applyPresenterVisibility();
 
   const hashNum = parseInt(window.location.hash.replace("#", ""), 10);
   if (!Number.isNaN(hashNum) && hashNum >= 1 && hashNum <= slides.length) {

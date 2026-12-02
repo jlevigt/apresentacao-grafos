@@ -3,8 +3,7 @@
 - **Disciplina:** Pesquisa e Ordenação (2ª Etapa — IFCE)
 - **Equipe:** Isequiel Henrique e João Levi
 - **Tempo Alvo:** ~25 minutos (faixa permitida: 20 a 30 minutos)
-- **Atalhos nos slides:** `←` / `→` ou `Espaço` para navegar | `N` abre/fecha notas | `F` tela cheia | Clique no `⏱` para iniciar/pausar o cronômetro.
-- *Nota:* Os elementos de ensaio (`.dev-only`: badge de quem fala, cronômetro e botão `Falas (N)`) serão removidos na versão final antes da apresentação.
+- **Atalhos nos slides:** `←` / `→` ou `Espaço` para navegar | `T` mostra/oculta tempo e apresentador (`🎙️ Tempo`) | `F` tela cheia | Clique no `⏱` para iniciar/pausar o cronômetro.
 
 ---
 
@@ -47,36 +46,72 @@
 
 ---
 
-## Parte 2 — Buscas em Grafo, Prática Interativa e Conclusão (~13 min)
+## Parte 2 — Buscas em Grafo, Simulador Debug e Conclusão (~14 min)
 **Responsável:** João Levi
 
-### Slide 8 — O Problema da Travessia e Busca (1:30) — *João Levi*
-- Explicar por que percorrer um grafo (alcançabilidade, caminho, ciclos) e o perigo dos **ciclos** (loop infinito sem conjunto `visitados`).
-- Destacar a complexidade geral de BFS e DFS: `O(V + E)`.
+### Slide 8 — O Problema da Travessia e o Perigo dos Ciclos (2:00) — *João Levi*
+- Explicar por que percorrer um grafo (alcançabilidade até `target`, reconstruir caminho, detectar ciclos e servir de base para algoritmos mais avançados em grafos).
+- **Enfatizar o perigo dos ciclos:** mostrar o diagrama `A → B → C → A`. Em árvores isso não existe, mas em grafos, sem controle, a busca entra em **loop infinito**.
+- Explicar as 3 estruturas fundamentais em bullet points:
+  - `visited` (`set`): evita revisitar vértices e impede loop infinito (consulta em `O(1)`).
+  - `visit_order` (`list`): ordem cronológica em que os vértices foram visitados.
+  - `parent` (`dict`): mapa *"quem descobriu quem"* (`parent[v] = u`), usado no fim para reconstruir o caminho de trás para frente.
 
-### Slide 9 — Busca em Largura — BFS (2:15) — *João Levi*
-- Exploração por camadas/níveis usando **Fila (FIFO / `deque`)**.
-- Destacar que garante o **caminho com menor número de arestas** em grafos não ponderados.
+### Slide 9 — BFS: Conceito e Exemplo Resolvido (1:45) — *João Levi*
+- Exploração por camadas usando **Fila (`queue` — FIFO)** e marcação em `visited` ao enfileirar.
+- Apontar o diagrama SVG à direita (`A → G`): a BFS visita 5 vértices (`A, B, C, D, G`) e garante o caminho mais curto de **2 saltos (`A → C → G`)**.
 
-### Slide 10 — Busca em Profundidade — DFS (2:15) — *João Levi*
-- Exploração em profundidade com **Pilha (LIFO) / Recursão** e *backtracking*.
-- Destacar o trade-off: útil para ciclos e ordenação topológica, mas não garante menor número de arestas.
+### Slide 10 — BFS: Implementação em Python (1:15) — *João Levi*
+- Sem ler linha por linha! Destacar apenas os **3 pilares** no código:
+  1. `queue.popleft()` (fila com `deque` em `O(1)`).
+  2. `if v not in visited:` (trava contra ciclos/loop infinito).
+  3. `parent[v] = u` (rastro para reconstruir o caminho).
 
-### Slide 11 — BFS vs. DFS: Quando Usar Cada Uma? (1:30) — *João Levi*
-- Resumo comparativo antes de abrir o Playground.
+### Slide 11 — DFS: Conceito e Exemplo Resolvido (1:45) — *João Levi*
+- Exploração em profundidade com **Pilha (`stack` — LIFO) / Recursão** e *backtracking*.
+- Comparar diretamente com o Slide 9 usando o **mesmo grafo** no SVG: a DFS mergulha por `A → B → D → E → G` (**4 saltos** — caminho maior que os 2 saltos da BFS!).
+
+### Slide 12 — DFS: Implementação em Python (1:15) — *João Levi*
+- Apontar os **3 pilares**: chamadas recursivas `_dfs(v)` (pilha implícita + *backtracking*), `if v not in visited:` (evita loop infinito na recursão) e `parent[v] = u`.
+
+### Slide 13 — BFS vs. DFS: Comparativo e Uso de Memória (2:00) — *João Levi*
+- Passar pela tabela (sem peso vs. ponderado).
+- **Explicar o uso de memória em grafos largos:**
+  - A **BFS** guarda na `queue` **toda a camada/fronteira atual** simultaneamente (se cada nó tiver muitos vizinhos, a fila cresce muito rápido).
+  - A **DFS** guarda na `stack` apenas o **caminho ativo atual** da origem até o nó mais profundo, liberando memória ao fazer *backtracking*.
 
 ---
 
-### Slide 12 — Playground Interativo: Casos de Teste Recomendados (4:30) — *João Levi (+ Isequiel)*
+### Slide 14 — Simulador Debug Interativo: 5 Casos de Teste (5:00) — *João Levi (+ Isequiel)*
 
-| Caso de Teste | Como configurar no Playground | Resultado Esperado e O que Explicar |
-| :--- | :--- | :--- |
-| **1. Edição Dinâmica (Operações)** | **Preset:** `Grafo da Aula (A–G)`. Usar **➕ Nó** (`H`), **🔗 Aresta** (`E–H`) e **🗑️ Remover** uma aresta ou vértice. | Mostra criação/remoção ao vivo e limpeza automática de arestas ao remover um vértice. |
-| **2. BFS garante menor caminho** | **Preset:** `Caso: DFS menos passos (+ arestas)`, Origem `A`, Alvo `G`, clicar **▶ BFS**. | **BFS:** visita **7 nós** (`A, B, C, D, H, I, G`), mas encontra o caminho ótimo `A → C → G` (**2 arestas**). |
-| **3. DFS acha em menos passos, mas com mais arestas** | No mesmo preset (`Caso: DFS menos passos`), clicar **↺ Limpar** e depois **▶ DFS**. | **DFS:** visita apenas **5 nós** (`A, B, D, E, G` — menos passos!), porém o caminho `A → B → D → E → G` tem **4 arestas**. |
-| **4. BFS vence ramo profundo sem saída** | **Preset:** `Caso: BFS vence ramo profundo`, Origem `A`, Alvo `G`. Rodar **BFS** e depois **DFS**. | **BFS:** acha `G` em **5 passos** (`A, B, C, D, G`). **DFS:** mergulha em `B→D→E→F→H→I`, faz *backtracking* e só acha `G` no **9º passo**. |
-| **5. Grafo Direcionado e Desconexo** | Marcar **Direcionado**, testar busca de `G` até `A` (sentido inverso). | Mostra que a busca respeita a direção das arestas, não entra em loop e informa que `A` não é alcançável a partir de `G`. |
+*(Modo Debug somente-leitura: mostra a linha do código em execução e as variáveis `current`, `queue`/`stack`, `visited`, `parent` e `visit_order` ao vivo!)*
 
-### Slide 13 — Encerramento (1:00) — *Ambos*
-- Citar evoluções naturais (Dijkstra/A* para grafos ponderados, Ordenação Topológica).
+#### Caso 1 — BFS vence em visitas e saltos (`A → G`)
+- **BFS:** **5 visitas** (`A, B, C, D, G`) | **2 saltos** (`A → C → G`).
+- **DFS:** **7 visitas** (`A, B, D, E, F, H, G`) | **6 saltos** (`A → B → D → E → F → H → G`).
+- **Conclusão:** Quando o alvo está perto por outro ramo, a BFS vence nos dois critérios.
+
+#### Caso 2 — DFS faz menos visitas, mas caminho maior (`A → G`)
+- **BFS:** **7 visitas** (`A, B, C, D, H, I, G`) | **2 saltos** (`A → C → G`).
+- **DFS:** **5 visitas** (`A, B, D, E, G`) | **4 saltos** (`A → B → D → E → G`).
+- **Conclusão:** A DFS pode achar o alvo visitando menos nós, mas só a BFS garante o menor nº de saltos.
+
+#### Caso 3 — DFS faz mais visitas e mesmo nº de saltos (`A → G`)
+- **BFS:** **5 visitas** (`A, B, C, D, G`) | **2 saltos** (`A → C → G`).
+- **DFS:** **9 visitas** (`A, B, D, E, F, H, I, C, G`) | **2 saltos** (`A → C → G`).
+- **Conclusão:** Mostrar no debug a DFS presa no ramo longo sem saída e fazendo *backtracking* até `A`.
+
+#### Caso 4 — Empate entre BFS e DFS (`A → D`)
+- **BFS:** **4 visitas** (`A, B, C, D`) | **3 saltos** (`A → B → C → D`).
+- **DFS:** **4 visitas** (`A, B, C, D`) | **3 saltos** (`A → B → C → D`).
+- **Conclusão:** Mesmo com ciclo no grafo (`C–D–F–E–C`), ambos empatam exatamente em visitas e saltos.
+
+#### Caso 5 — Árvore Binária de Busca: BFS vs. DFS vs. Busca Binária (`50 → 93`)
+- **BFS:** **15 visitas** | **3 saltos** ($O(N)$ — percorre a árvore inteira por níveis).
+- **DFS:** **15 visitas** | **3 saltos** ($O(N)$ — percorre toda a subárvore esquerda antes da direita).
+- **Busca Binária (BST):** **4 visitas** (`50 → 75 → 87 → 93`) | **3 saltos** ($O(\log N)$ — descarta metade da árvore a cada comparação!).
+- **Conclusão:** Conecta toda a 2ª etapa — árvores são grafos acíclicos, mas seus algoritmos específicos aproveitam a ordenação e superam buscas genéricas como BFS e DFS!
+
+### Slide 15 — Encerramento (1:00) — *Ambos*
+- Recapitular: grafos modelam redes gerais em `O(V + E)`, `visited` protege contra ciclos, e BFS/DFS servem de base para algoritmos mais avançados em grafos.
 - Abrir para perguntas da turma e do professor.

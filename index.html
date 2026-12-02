@@ -409,131 +409,237 @@ D [ 0, 1, 3, 0 ]</code></pre>
       </section>
 
       <!-- SLIDE 8: INTRODUÇÃO ÀS BUSCAS EM GRAFO -->
-      <section class="slide" data-speaker="João Levi" data-duration="1:30"
-        data-notes="João Levi assume. Explicar por que precisamos de algoritmos de busca em grafos e o desafio dos ciclos (loop infinito sem conjunto visitados). Citar O(V + E).">
+      <section class="slide" data-speaker="João Levi" data-duration="2:00">
         <div class="slide-header">
           <span class="tag tag-orange">Parte 2 • Buscas em Grafo</span>
-          <h2>O Problema da Travessia e Busca</h2>
+          <h2>O Problema da Travessia e o Perigo dos Ciclos</h2>
         </div>
         <div class="grid-2">
           <div class="card">
             <h3>Por que percorrer um Grafo?</h3>
-            <ul class="clean-list">
-              <li>Verificar se um vértice <strong>alvo</strong> é alcançável a partir de uma origem.</li>
-              <li>Reconstruir um <strong>caminho</strong> entre dois nós.</li>
-              <li>Detectar <strong>ciclos</strong> e <strong>componentes conexos</strong>.</li>
-              <li>Servir de base para algoritmos como Dijkstra e Ordenação Topológica.</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>O Desafio dos Ciclos</h3>
-            <div class="callout warn">
-              <strong>Cuidado crítico:</strong> Em grafos, ciclos causam <strong>loop infinito</strong> se não rastrearmos os vértices já visitados!
-            </div>
             <ul class="clean-list compact">
-              <li>Usamos um conjunto <code>visitados</code> (<code>O(1)</code> por consulta).</li>
-              <li>Usamos um dicionário <code>pais</code> para reconstruir o caminho até o alvo.</li>
-              <li><strong>Complexidade de BFS e DFS:</strong> <code>O(V + E)</code> em lista de adjacência.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLIDE 9: BFS -->
-      <section class="slide" data-speaker="João Levi" data-duration="2:15"
-        data-notes="João Levi: Explicar a Busca em Largura (BFS). Usa Fila (deque). Explora por camadas/ondas e garante o menor caminho em número de arestas.">
-        <div class="slide-header">
-          <span class="tag tag-orange">Parte 2 • Buscas em Grafo</span>
-          <h2>Busca em Largura — BFS (<em>Breadth-First Search</em>)</h2>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3>Como Funciona</h3>
-            <ul class="clean-list">
-              <li>Explora o grafo <strong>por camadas</strong> (nível 0, nível 1, nível 2...).</li>
-              <li>Usa uma <strong>Fila (FIFO)</strong> — em Python, <code>collections.deque</code>.</li>
-              <li>Marca como visitado <strong>ao enfileirar</strong>, evitando reprocessamento.</li>
+              <li>Verificar se um vértice <strong>alvo</strong> (<code>target</code>) é alcançável a partir da origem (<code>start</code>).</li>
+              <li>Reconstruir um <strong>caminho</strong> entre dois vértices.</li>
+              <li>Detectar <strong>ciclos</strong> e <strong>componentes conexos</strong>.</li>
+              <li>Servir de base para <strong>algoritmos mais avançados em grafos</strong>.</li>
             </ul>
             <div class="callout info">
-              <strong>Garantia:</strong> Em grafos não ponderados, a BFS sempre encontra o <strong>caminho com menor número de arestas</strong>.
+              <strong>Estruturas usadas na busca:</strong>
+              <ul class="clean-list compact sub-list">
+                <li><code>visited</code> — evita revisitar vértices e impede loop infinito.</li>
+                <li><code>visit_order</code> — registra a ordem cronológica de visitação.</li>
+                <li><code>parent</code> — guarda quem descobriu quem, para reconstruir o caminho.</li>
+              </ul>
             </div>
           </div>
           <div class="card">
-            <h3>Implementação em Python</h3>
-            <pre class="code-block code-compact"><code>def bfs(grafo, inicio, alvo=None):
-    visitados = {inicio}
-    pais = {inicio: None}
-    fila = deque([inicio])
-    ordem = []
-
-    while fila:
-        u = fila.popleft()
-        ordem.append(u)
-        if u == alvo:
-            break
-        for v in sorted(grafo.vizinhos(u)):
-            if v not in visitados:
-                visitados.add(v)
-                pais[v] = u
-                fila.append(v)
-    return ordem, pais</code></pre>
+            <h3>Ciclos e o Risco de Loop Infinito</h3>
+            <svg viewBox="0 0 320 96" class="diagram-svg light-svg">
+              <defs>
+                <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+                </marker>
+              </defs>
+              <line x1="65" y1="55" x2="145" y2="26" stroke="#EA580C" stroke-width="2.5" marker-end="url(#arrow-loop)" />
+              <line x1="175" y1="26" x2="250" y2="55" stroke="#EA580C" stroke-width="2.5" marker-end="url(#arrow-loop)" />
+              <line x1="245" y1="68" x2="78" y2="68" stroke="#EA580C" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrow-loop)" />
+              <circle cx="55" cy="60" r="15" class="svg-node-blue" /><text x="55" y="65" class="svg-node-text">A</text>
+              <circle cx="160" cy="24" r="15" class="svg-node-orange" /><text x="160" y="29" class="svg-node-text">B</text>
+              <circle cx="265" cy="60" r="15" class="svg-node-dark" /><text x="265" y="65" class="svg-node-text">C</text>
+              <text x="160" y="88" class="svg-label-orange">Sem visited: A → B → C → A → B → C → ∞</text>
+            </svg>
+            <div class="callout warn">
+              <strong>Solução obrigatória — <code>visited</code>:</strong> Em árvores nunca voltamos a um ancestral, mas em grafos existem ciclos. Mantemos um conjunto/vetor <code>visited</code> (consulta <code>O(1)</code>) e ignoramos qualquer vizinho já marcado.
+            </div>
+            <p class="small"><strong>Complexidade (BFS e DFS):</strong> <code>O(V + E)</code> em lista de adjacência — cada vértice e aresta é processado no máximo uma vez.</p>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 10: DFS -->
-      <section class="slide" data-speaker="João Levi" data-duration="2:15"
-        data-notes="João Levi: Explicar a Busca em Profundidade (DFS). Usa Pilha/recursão. Avança fundo e faz backtracking. Não garante menor caminho, mas pode achar um alvo profundo em menos passos ou detectar ciclos.">
+      <!-- SLIDE 9: BFS — CONCEITO E EXEMPLO RESOLVIDO -->
+      <section class="slide" data-speaker="João Levi" data-duration="1:45">
         <div class="slide-header">
-          <span class="tag tag-orange">Parte 2 • Buscas em Grafo</span>
-          <h2>Busca em Profundidade — DFS (<em>Depth-First Search</em>)</h2>
+          <span class="tag tag-orange">Parte 2 • Busca em Largura</span>
+          <h2>BFS — Conceito e Exemplo Resolvido</h2>
         </div>
         <div class="grid-2">
           <div class="card">
-            <h3>Como Funciona</h3>
+            <h3>Como Funciona a BFS</h3>
             <ul class="clean-list">
-              <li>Avança o máximo possível por um ramo antes de fazer <strong>backtracking</strong>.</li>
-              <li>Usa uma <strong>Pilha (LIFO)</strong> — explícita ou via <strong>recursão</strong>.</li>
-              <li>Ideal para <strong>detecção de ciclos</strong>, <strong>ordenação topológica</strong> e labirintos.</li>
+              <li>Explora o grafo <strong>por camadas</strong> a partir da origem.</li>
+              <li>Usa uma <strong>Fila — <code>queue</code> (FIFO)</strong>: visita primeiro os vizinhos mais próximos.</li>
+              <li>Marca em <code>visited</code> <strong>ao enfileirar</strong>, evitando ciclos e duplicatas na fila.</li>
             </ul>
-            <div class="callout warn">
-              <strong>Trade-off:</strong> Pode encontrar um alvo em <em>menos passos</em>, porém sem garantir o caminho com menos arestas.
+            <div class="callout info">
+              <strong>Melhor caminho?</strong> Em grafos <em>não ponderados</em>, a BFS sempre garante o <strong>menor número de saltos (arestas)</strong> até o alvo.
             </div>
           </div>
+          <div class="card center-card">
+            <h3>Resultado BFS (<code>A → G</code>)</h3>
+            <svg viewBox="0 0 360 205" class="diagram-svg light-svg">
+              <!-- Layer hints -->
+              <text x="46" y="22" class="svg-caption">Nível 0</text>
+              <text x="135" y="22" class="svg-caption">Nível 1</text>
+              <text x="245" y="22" class="svg-caption">Nível 2</text>
+              <!-- Non-tree edge -->
+              <line x1="295" y1="62" x2="310" y2="148" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4" />
+              <!-- BFS tree edges (blue) -->
+              <line x1="46" y1="108" x2="135" y2="62" class="svg-edge-blue" />
+              <line x1="135" y1="62" x2="220" y2="62" class="svg-edge-blue" />
+              <line x1="220" y1="62" x2="295" y2="62" stroke="#CBD5E1" stroke-width="2" />
+              <!-- Shortest path found (orange) -->
+              <line x1="46" y1="108" x2="135" y2="152" stroke="#EA580C" stroke-width="4.5" />
+              <line x1="135" y1="152" x2="310" y2="152" stroke="#EA580C" stroke-width="4.5" />
+
+              <!-- Nodes -->
+              <circle cx="46" cy="108" r="17" class="svg-node-orange" /><text x="46" y="113" class="svg-node-text">A</text>
+              <circle cx="135" cy="62" r="16" class="svg-node-blue" /><text x="135" y="67" class="svg-node-text">B</text>
+              <circle cx="135" cy="152" r="17" class="svg-node-orange" /><text x="135" y="157" class="svg-node-text">C</text>
+              <circle cx="220" cy="62" r="16" class="svg-node-blue" /><text x="220" y="67" class="svg-node-text">D</text>
+              <circle cx="295" cy="62" r="15" class="svg-node-dark" /><text x="295" y="67" class="svg-node-text">E</text>
+              <circle cx="310" cy="152" r="17" class="svg-node-orange" /><text x="310" y="157" class="svg-node-text">G</text>
+
+              <text x="180" y="192" class="svg-label-orange">Caminho encontrado: A → C → G (2 saltos)</text>
+            </svg>
+            <p class="small mono-caption">
+              visit_order = [A, B, C, D, G] &nbsp;|&nbsp; 5 vértices visitados
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: BFS — IMPLEMENTAÇÃO EM PYTHON -->
+      <section class="slide" data-speaker="João Levi" data-duration="1:15">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Busca em Largura</span>
+          <h2>BFS — Implementação em Python</h2>
+        </div>
+        <div class="grid-2">
           <div class="card">
-            <h3>Implementação em Python</h3>
-            <pre class="code-block code-compact"><code>def dfs(grafo, inicio, alvo=None):
-    visitados = set()
-    pais = {inicio: None}
-    ordem = []
+            <pre class="code-block code-compact"><code>def bfs(graph, start, target=None):
+    visited = {start}          # evita loop infinito
+    parent = {start: None}     # quem descobriu quem
+    queue = deque([start])     # fila (FIFO)
+    visit_order = []           # ordem de visitação
+
+    while queue:
+        u = queue.popleft()
+        visit_order.append(u)
+        if u == target:
+            break
+        for v in sorted(graph.neighbors(u)):
+            if v not in visited:
+                visited.add(v)
+                parent[v] = u
+                queue.append(v)
+    return visit_order, parent</code></pre>
+          </div>
+          <div class="card">
+            <h3>3 Pontos-Chave do Código</h3>
+            <ul class="clean-list">
+              <li><strong>Controle por Fila:</strong> <code>queue.popleft()</code> retira sempre o vértice mais antigo (<code>O(1)</code> com <code>deque</code>).</li>
+              <li><strong>Trava contra Ciclos:</strong> <code>if v not in visited:</code> impede revisitar nós já descobertos e evita loop infinito.</li>
+              <li><strong>Rastro do Caminho:</strong> <code>parent[v] = u</code> registra de onde viemos para reconstruir o caminho de <code>target</code> até <code>start</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: DFS — CONCEITO E EXEMPLO RESOLVIDO -->
+      <section class="slide" data-speaker="João Levi" data-duration="1:45">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Busca em Profundidade</span>
+          <h2>DFS — Conceito e Exemplo Resolvido</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Como Funciona a DFS</h3>
+            <ul class="clean-list">
+              <li>Avança o máximo possível por um ramo antes de voltar (<strong>backtracking</strong>).</li>
+              <li>Usa uma <strong>Pilha — <code>stack</code> (LIFO)</strong> explícita ou via <strong>recursão</strong>.</li>
+              <li>O conjunto <code>visited</code> impede que a recursão entre em <strong>loop infinito</strong> em ciclos.</li>
+            </ul>
+            <div class="callout warn">
+              <strong>Trade-off:</strong> Pode visitar <em>menos vértices</em> até achar o alvo, mas <strong>não garante</strong> o caminho com menos saltos.
+            </div>
+          </div>
+          <div class="card center-card">
+            <h3>Resultado DFS no Mesmo Grafo (<code>A → G</code>)</h3>
+            <svg viewBox="0 0 360 205" class="diagram-svg light-svg">
+              <text x="180" y="22" class="svg-caption">Mergulha no 1º ramo (A → B → D → E → G)</text>
+              <!-- Unexplored lower path -->
+              <line x1="46" y1="108" x2="135" y2="152" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="4 4" />
+              <line x1="135" y1="152" x2="310" y2="152" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="4 4" />
+              <!-- DFS path (orange) -->
+              <line x1="46" y1="108" x2="135" y2="62" stroke="#EA580C" stroke-width="4.5" />
+              <line x1="135" y1="62" x2="220" y2="62" stroke="#EA580C" stroke-width="4.5" />
+              <line x1="220" y1="62" x2="295" y2="62" stroke="#EA580C" stroke-width="4.5" />
+              <line x1="295" y1="62" x2="310" y2="152" stroke="#EA580C" stroke-width="4.5" />
+
+              <!-- Nodes -->
+              <circle cx="46" cy="108" r="17" class="svg-node-orange" /><text x="46" y="113" class="svg-node-text">A</text>
+              <circle cx="135" cy="62" r="17" class="svg-node-orange" /><text x="135" y="67" class="svg-node-text">B</text>
+              <circle cx="135" cy="152" r="15" class="svg-node-dark" /><text x="135" y="157" class="svg-node-text">C</text>
+              <circle cx="220" cy="62" r="17" class="svg-node-orange" /><text x="220" y="67" class="svg-node-text">D</text>
+              <circle cx="295" cy="62" r="17" class="svg-node-orange" /><text x="295" y="67" class="svg-node-text">E</text>
+              <circle cx="310" cy="152" r="17" class="svg-node-orange" /><text x="310" y="157" class="svg-node-text">G</text>
+
+              <text x="180" y="192" class="svg-label-orange">Caminho encontrado: A → B → D → E → G (4 saltos)</text>
+            </svg>
+            <p class="small mono-caption">
+              visit_order = [A, B, D, E, G] &nbsp;|&nbsp; 5 vértices visitados (caminho maior!)
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: DFS — IMPLEMENTAÇÃO EM PYTHON -->
+      <section class="slide" data-speaker="João Levi" data-duration="1:15">
+        <div class="slide-header">
+          <span class="tag tag-orange">Parte 2 • Busca em Profundidade</span>
+          <h2>DFS — Implementação em Python</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <pre class="code-block code-compact"><code>def dfs(graph, start, target=None):
+    visited = set()            # evita loop infinito
+    parent = {start: None}     # quem descobriu quem
+    visit_order = []           # ordem de visitação
 
     def _dfs(u):
-        visitados.add(u)
-        ordem.append(u)
-        if u == alvo:
+        visited.add(u)
+        visit_order.append(u)
+        if u == target:
             return True
-        for v in sorted(grafo.vizinhos(u)):
-            if v not in visitados:
-                pais[v] = u
+        for v in sorted(graph.neighbors(u)):
+            if v not in visited:
+                parent[v] = u
                 if _dfs(v):
                     return True
         return False
 
-    _dfs(inicio)
-    return ordem, pais</code></pre>
+    _dfs(start)
+    return visit_order, parent</code></pre>
+          </div>
+          <div class="card">
+            <h3>3 Pontos-Chave do Código</h3>
+            <ul class="clean-list">
+              <li><strong>Pilha Implícita:</strong> cada chamada recursiva <code>_dfs(v)</code> empilha um novo nível e só retorna ao esgotar o ramo (<em>backtracking</em>).</li>
+              <li><strong>Trava contra Ciclos:</strong> <code>if v not in visited:</code> garante que a recursão nunca entre em loop infinito.</li>
+              <li><strong>Rastro do Caminho:</strong> <code>parent[v] = u</code> monta o caminho exatamente como na BFS.</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 11: BFS VS DFS -->
-      <section class="slide" data-speaker="João Levi" data-duration="1:30"
-        data-notes="João Levi: Comparar BFS e DFS lado a lado antes de ir para o Playground Interativo com os casos de teste.">
+      <!-- SLIDE 13: BFS VS DFS + USO DE MEMÓRIA -->
+      <section class="slide" data-speaker="João Levi" data-duration="2:00">
         <div class="slide-header">
           <span class="tag tag-orange">Parte 2 • Comparativo</span>
-          <h2>BFS vs. DFS: Quando Usar Cada Uma?</h2>
+          <h2>BFS vs. DFS: Comparativo e Uso de Memória</h2>
         </div>
         <div class="card table-card">
-          <table class="data-table">
+          <table class="data-table compact-table">
             <thead>
               <tr>
                 <th>Aspecto</th>
@@ -544,110 +650,111 @@ D [ 0, 1, 3, 0 ]</code></pre>
             <tbody>
               <tr>
                 <td><strong>Estrutura Auxiliar</strong></td>
-                <td>Fila (<code>FIFO</code> / <code>deque</code>)</td>
-                <td>Pilha (<code>LIFO</code>) ou Recursão</td>
+                <td>Fila — <code>queue</code> (<code>FIFO</code>)</td>
+                <td>Pilha — <code>stack</code> (<code>LIFO</code>) ou Recursão</td>
               </tr>
               <tr>
-                <td><strong>Estratégia</strong></td>
-                <td>Por níveis / camadas a partir da origem</td>
-                <td>Aprofunda até o fim do ramo (<em>backtracking</em>)</td>
-              </tr>
-              <tr>
-                <td><strong>Complexidade</strong></td>
+                <td><strong>Complexidade de Tempo</strong></td>
                 <td><code>O(V + E)</code></td>
                 <td><code>O(V + E)</code></td>
               </tr>
               <tr>
                 <td><strong>Menor Caminho (sem peso)</strong></td>
-                <td><strong>Sim</strong> (menor nº de arestas garantido)</td>
-                <td><strong>Não</strong> garante o menor caminho</td>
+                <td><strong>Sim</strong> (menor nº de saltos garantido)</td>
+                <td><strong>Não</strong> garante o menor nº de saltos</td>
               </tr>
               <tr>
-                <td><strong>Vantagem Prática</strong></td>
-                <td>Alvos próximos da origem; evita ramos longos</td>
-                <td>Menos memória em grafos largos; ciclos e dependências</td>
+                <td><strong>Grafos Ponderados</strong></td>
+                <td>Não garante menor peso (conta saltos)</td>
+                <td>Não garante menor peso</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <div class="callout info">
+          <strong>Por que a DFS pode usar menos memória em grafos largos?</strong>
+          <ul class="clean-list compact sub-list">
+            <li><strong>BFS (<code>queue</code>):</strong> precisa armazenar <em>toda a camada/fronteira atual</em> ao mesmo tempo — se cada nó tiver muitos vizinhos, a fila cresce muito rápido.</li>
+            <li><strong>DFS (<code>stack</code>):</strong> guarda apenas o <em>caminho ativo atual</em> da origem até o nó mais fundo e vai liberando a memória conforme faz <em>backtracking</em>.</li>
+          </ul>
+        </div>
       </section>
 
-      <!-- SLIDE 12: PLAYGROUND INTERATIVO -->
-      <section class="slide slide-playground" data-speaker="João Levi (+ Isequiel)" data-duration="4:30"
-        data-notes="Momento prático! Testar: 1) Grafo da Aula (edição dinâmica). 2) Preset 'DFS menos passos (+ arestas)': comparar BFS (8 passos, 2 arestas) vs DFS (5 passos, 4 arestas). 3) Preset 'BFS melhor (ramo longo)': mostrar DFS presa no ramo longo enquanto BFS acha rápido.">
+      <!-- SLIDE 14: SIMULADOR / DEBUG INTERATIVO (SOMENTE LEITURA) -->
+      <section class="slide slide-playground" data-speaker="João Levi (+ Isequiel)" data-duration="5:00">
         <div class="slide-header compact-header">
-          <span class="tag tag-orange">Parte 2 • Demonstração ao Vivo</span>
-          <h2>Playground Interativo: Grafo + BFS / DFS</h2>
+          <span class="tag tag-orange">Parte 2 • Simulador Debug</span>
+          <h2>Casos de Teste: BFS vs. DFS vs. Busca Binária</h2>
         </div>
 
-        <div class="playground-layout">
+        <div class="playground-layout debug-layout">
           <div class="pg-main">
             <div class="pg-toolbar">
-              <div class="tool-group" role="group" aria-label="Modo de edição">
-                <button class="pg-btn active" data-mode="move" title="Arrastar vértices">✋ Mover</button>
-                <button class="pg-btn" data-mode="add-node" title="Clique no canvas para criar vértice">➕ Nó</button>
-                <button class="pg-btn" data-mode="add-edge" title="Clique em 2 nós para ligar">🔗 Aresta</button>
-                <button class="pg-btn" data-mode="delete" title="Clique em um nó ou aresta para remover">🗑️ Remover</button>
-              </div>
-              <div class="tool-group">
-                <label class="toggle-chip">
-                  <input type="checkbox" id="pg-directed" />
-                  <span>Direcionado</span>
-                </label>
-                <label class="toggle-chip">
-                  <input type="checkbox" id="pg-weighted" />
-                  <span>Ponderado</span>
-                </label>
-              </div>
-              <div class="tool-group">
-                <select id="pg-preset" class="pg-select" title="Carregar caso de teste">
-                  <option value="aula">Preset: Grafo da Aula (A–G)</option>
-                  <option value="dfs-menos-passos">Caso: DFS menos passos (+ arestas)</option>
-                  <option value="bfs-melhor">Caso: BFS vence ramo profundo</option>
-                  <option value="arvore">Preset: Árvore Binária</option>
-                  <option value="vazio">Limpar Tudo</option>
+              <div class="tool-group" style="flex: 1;">
+                <select id="pg-preset" class="pg-select pg-select-full" title="Selecionar caso de teste">
+                  <option value="bfs-melhor-tudo">Caso 1: BFS vence (menos visitas e menos saltos)</option>
+                  <option value="dfs-menos-visitas">Caso 2: DFS menos visitas, mas caminho maior (+ saltos)</option>
+                  <option value="dfs-mais-visitas-mesmo-salto">Caso 3: DFS mais visitas e mesmo nº de saltos</option>
+                  <option value="empate">Caso 4: Empate entre BFS e DFS</option>
+                  <option value="bst-arvore">Caso 5: Árvore Binária (BFS vs. DFS vs. Busca Binária)</option>
                 </select>
+              </div>
+              <div class="tool-group">
+                <span id="pg-case-badge" class="case-badge">A → G</span>
               </div>
             </div>
 
             <div class="canvas-wrap">
               <canvas id="pg-canvas" width="760" height="430"></canvas>
-              <div id="pg-hint" class="pg-hint">Modo Mover: arraste qualquer vértice para reorganizar o grafo.</div>
+              <div id="pg-hint" class="pg-hint">Modo Debug (somente leitura): escolha um caso e execute passo a passo.</div>
             </div>
           </div>
 
           <div class="pg-sidebar">
-            <div class="pg-panel">
-              <h3>Simulador de Busca</h3>
-              <div class="form-row">
-                <label>
-                  Origem
-                  <select id="pg-start" class="pg-select"></select>
-                </label>
-                <label>
-                  Alvo (opcional)
-                  <select id="pg-target" class="pg-select"></select>
-                </label>
-              </div>
-              <div class="form-row">
-                <button id="pg-run-bfs" class="pg-action bfs">▶ BFS (Largura)</button>
-                <button id="pg-run-dfs" class="pg-action dfs">▶ DFS (Profundidade)</button>
+            <div class="pg-panel compact-panel">
+              <div class="algo-row">
+                <button id="pg-run-bfs" class="pg-action bfs">▶ BFS</button>
+                <button id="pg-run-dfs" class="pg-action dfs">▶ DFS</button>
+                <button id="pg-run-bst" class="pg-action bst" disabled title="Disponível no Caso 5 (Árvore Binária)">▶ BST</button>
               </div>
               <div class="step-controls">
-                <button id="pg-step-prev" class="pg-btn" title="Passo anterior">⏮</button>
+                <button id="pg-step-prev" class="pg-btn" title="Etapa anterior">⏮</button>
                 <button id="pg-play-pause" class="pg-btn" title="Auto-play / Pausar">⏯ Auto</button>
-                <button id="pg-step-next" class="pg-btn" title="Próximo passo">⏭ Passo</button>
-                <button id="pg-reset-sim" class="pg-btn" title="Limpar busca">↺ Limpar</button>
+                <button id="pg-step-next" class="pg-btn" title="Próxima etapa">⏭ Etapa</button>
+                <button id="pg-reset-sim" class="pg-btn" title="Reiniciar">↺ Limpar</button>
               </div>
             </div>
 
-            <div class="pg-panel pg-state">
-              <div class="state-row">
-                <span class="state-label" id="pg-struct-label">Fila / Pilha:</span>
-                <div id="pg-struct-val" class="state-chips">—</div>
+            <!-- Live Debug Code Highlight -->
+            <div class="pg-panel debug-code-panel">
+              <span class="state-label" id="pg-code-title">Debug — Código em Execução</span>
+              <div id="pg-debug-code" class="debug-code">
+                <div class="debug-line">Selecione BFS, DFS ou BST acima para iniciar o debug.</div>
+              </div>
+            </div>
+
+            <!-- Live Variables Watch -->
+            <div class="pg-panel pg-state compact-panel">
+              <div class="debug-vars-grid">
+                <div class="state-row">
+                  <span class="state-label"><code>current</code>:</span>
+                  <div id="pg-current-val" class="state-chips">—</div>
+                </div>
+                <div class="state-row">
+                  <span class="state-label" id="pg-struct-label"><code>queue</code> / <code>stack</code>:</span>
+                  <div id="pg-struct-val" class="state-chips">—</div>
+                </div>
               </div>
               <div class="state-row">
-                <span class="state-label">Ordem de Visitação:</span>
+                <span class="state-label"><code>visited</code>:</span>
+                <div id="pg-visited-val" class="state-chips">—</div>
+              </div>
+              <div class="state-row">
+                <span class="state-label"><code>parent</code>:</span>
+                <div id="pg-parent-val" class="state-chips">—</div>
+              </div>
+              <div class="state-row">
+                <span class="state-label"><code>visit_order</code>:</span>
                 <div id="pg-order-val" class="state-chips">—</div>
               </div>
               <div class="state-row">
@@ -655,24 +762,23 @@ D [ 0, 1, 3, 0 ]</code></pre>
                 <div id="pg-path-val" class="state-path">—</div>
               </div>
               <div class="state-log" id="pg-step-desc">
-                Escolha origem/alvo e clique em BFS ou DFS para simular.
+                Escolha um caso de teste e clique em BFS, DFS ou BST.
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 13: ENCERRAMENTO (ESCURO) -->
-      <section class="slide slide-dark" data-speaker="Ambos (Encerramento)" data-duration="1:00"
-        data-notes="Ambos: Conectar BFS/DFS com Dijkstra/A* e Ordenação Topológica, recapitular os 3 pontos centrais e abrir para perguntas.">
+      <!-- SLIDE 15: ENCERRAMENTO (ESCURO) -->
+      <section class="slide slide-dark" data-speaker="Ambos (Encerramento)" data-duration="1:00">
         <div class="closing-layout">
           <div class="cover-kicker">CONCLUSÃO • TEMA 9</div>
           <h2 class="closing-title">Obrigado!</h2>
           <p class="closing-subtitle">
-            Grafos modelam relações gerais em <code>O(V + E)</code>, e BFS/DFS são a base para algoritmos como Dijkstra, A* e Ordenação Topológica.
+            Grafos modelam relações gerais em <code>O(V + E)</code>, e BFS/DFS são a base para algoritmos mais avançados em grafos.
           </p>
           <div class="cover-accent-line"></div>
-          <p class="closing-prompt">Dúvidas ou algum grafo para testarmos no Playground?</p>
+          <p class="closing-prompt">Dúvidas ou algum caso que queiram rever no Simulador Debug?</p>
           <div class="cover-team">
             Isequiel Henrique &amp; João Levi • Pesquisa e Ordenação
           </div>
@@ -685,29 +791,16 @@ D [ 0, 1, 3, 0 ]</code></pre>
     <footer class="footer">
       <div class="footer-left">
         <button id="btn-prev" class="nav-btn" title="Slide anterior (←)">←</button>
-        <span id="slide-counter" class="slide-counter">1 / 13</span>
+        <span id="slide-counter" class="slide-counter">1 / 15</span>
         <button id="btn-next" class="nav-btn" title="Próximo slide (→)">→</button>
-        <!-- .dev-only: remover na versão final de apresentação -->
-        <span id="speaker-badge" class="speaker-badge dev-only"></span>
+        <span id="speaker-badge" class="speaker-badge presenter-info"></span>
       </div>
       <div class="footer-right">
-        <button id="btn-timer" class="util-btn dev-only" title="Clique para iniciar/pausar cronômetro (duplo clique zera)">⏱ <span id="timer-display">00:00</span></button>
-        <button id="btn-notes" class="util-btn dev-only" title="Notas de fala (tecla N)">🗣️ Falas (N)</button>
+        <button id="btn-timer" class="util-btn presenter-info" title="Clique para iniciar/pausar cronômetro (duplo clique zera)">⏱ <span id="timer-display">00:00</span></button>
+        <button id="btn-toggle-presenter" class="util-btn" title="Mostrar/ocultar tempo e apresentador (tecla T)">🎙️ Tempo</button>
         <button id="btn-fullscreen" class="util-btn" title="Tela cheia (tecla F)">⛶</button>
       </div>
     </footer>
-
-    <!-- Speaker Notes Drawer (.dev-only) -->
-    <aside id="notes-drawer" class="notes-drawer dev-only hidden">
-      <div class="notes-header">
-        <div>
-          <strong>Roteiro de Fala</strong>
-          <span id="notes-meta" class="notes-meta"></span>
-        </div>
-        <button id="btn-close-notes" class="util-btn">✕</button>
-      </div>
-      <p id="notes-body" class="notes-body"></p>
-    </aside>
   </div>
 
   <script src="app.js"></script>
